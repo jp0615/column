@@ -179,6 +179,8 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #1e1e1e;min-hei
 .cfb .crack{position:absolute;left:0;top:0;width:100%;height:100%;opacity:.85}
 .cfb.half .crack{opacity:.4}
 .cfb.heal:after{content:'';position:absolute;inset:-6px;background:radial-gradient(circle,rgba(255,255,255,.9) 0 18%,transparent 60%);animation:cfsp 1.2s ease-in-out infinite}
+.cfspot{position:relative}.cfspot.idle{background:#8d84a6}
+.cfbadge{position:absolute;top:-12px;right:-10px;min-width:40px;height:40px;background:#e8453c;color:#fff;font-size:24px;line-height:36px;text-align:center;padding:0 6px;box-shadow:0 0 0 4px #1e1e1e;font-weight:400}
 .cfdone{background:#ece4ff;padding:14px;font-size:22px;color:#4b3a7a;text-align:center;box-shadow:inset -4px -4px 0 #b9a8e6,inset 4px 4px 0 #fff,0 0 0 4px #1e1e1e}
 .cfa{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none;animation:cfin .35s ease both;background:#fcfaff;padding:22px 28px;box-shadow:inset -5px -5px 0 #b9a8e6,inset 5px 5px 0 #fff,0 0 0 4px #1e1e1e,0 10px 30px rgba(0,0,0,.3)}
 .cfa .cfb{filter:drop-shadow(4px 4px 0 rgba(0,0,0,.35))}
@@ -830,12 +832,12 @@ function cfPlan(){var L=cfL();return cfInfo().due.slice(0,CF_ROUND).map(function
 var CF_CRACK='<svg class="crack" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 0h2v2H8v2h1v2H8v1H7v2H6v2h1v2H6v3H5v-3h1v-2H5V9h1V7h1V5H6V3h1V1h0z" fill="#1e1e1e"/><path d="M9 6h2v1h1v1h2v1h-2v1h-1V8h-1V7H9z" fill="#1e1e1e"/><path d="M3 4h1v1h1v1H4v1H3z" fill="#1e1e1e" opacity=".8"/></svg>';
 function cfBlock(ore,sz,cls){return '<span class="cfb '+(cls||'')+'" style="width:'+sz+'px;height:'+sz+'px">'+icon(ore,sz)+CF_CRACK+'</span>'}
 function cfOre(P){return LV[P&&P.fk||7].ore}
-function cfEntry(){var f=cfInfo(),n=f.due.length;
-  if(n){var pl=cfPlan(),ic='';pl.slice(0,5).forEach(function(P){ic+=cfBlock(cfOre(P),34)});
-    return '<button class="btn cfbtn" style="grid-column:1/-1" data-a="fix"><span class="cfic">'+ic+'</span><span class="cft"><b>🧱 裂開的方塊</b><small>有 '+n+' 塊方塊裂開了，來修一修吧！</small></span></button>'}
-  if(f.done)return '<div class="cfdone" style="grid-column:1/-1">🌙 今天修過 '+f.done+' 塊方塊了，明天再來檢查一次，就修好了！</div>';
-  return ''}
-function startFix(){var plan=cfPlan().filter(Boolean);if(!plan.length){toast('方塊都好好的喔 🧱');go('home');return}
+/* 首頁固定的位置：🔨 修理台一直在這裡（角上的數字＝今天可以修的方塊；今天修對、還沒修好的＝明天再來） */
+function cfEntry(){var f=cfInfo(),n=f.due.length,ic='';
+  if(n)cfPlan().slice(0,5).forEach(function(P){if(P)ic+=cfBlock(cfOre(P),34)});else ic='<span class="cfb" style="width:34px;height:34px">'+icon('plank',34)+'</span>';
+  return '<button class="btn cfbtn cfspot'+(n?'':' idle')+'" style="grid-column:1/-1" data-a="fix"><span class="cfic">'+ic+'</span><span class="cft"><b>🧱 裂開的方塊</b><small>'+
+    (n?'有 '+n+' 塊方塊裂開了，來修一修吧！'+(f.done?'・🌙 明天再來 '+f.done+' 塊':''):f.done?'🌙 今天修過 '+f.done+' 塊方塊了，明天再來檢查一次就修好了！':'🔨 修理台空空的，算錯的方塊會放到這裡')+'</small></span>'+(n?'<b class="cfbadge">'+n+'</b>':'')+'</button>'}
+function startFix(){var plan=cfPlan().filter(Boolean);if(!plan.length){toast(cfInfo().done?'今天修過了，明天再來檢查一次 🌙':'方塊都好好的喔 🧱');go('home');return}
   G={k:plan[0].fk,fix:true,q:plan,i:0,N:plan.length,first:0,gained:0,b0:D.blocks,re:{},got:{},unl:[],fres:{}};view='quiz';newQ()}
 /* 算對了：裂痕慢慢合起來 */
 function cfAnim(P,first,gain){var r=first?G.fres[P.key]:-1,m=$('#msg');if(m)m.textContent='';
