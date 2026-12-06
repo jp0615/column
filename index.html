@@ -279,7 +279,7 @@ var D;
 function blank(){return {v:2,xp:0,blocks:0,lv:{},sk:{},hist:[],nudge:null,sound:true,voice:true,guideAll:false,inv:{},world:'',unl:{},bp:0,bpDone:{},migNote:true,fx:{},stars:0,stv:0,shop:{o:{},p:{}},wx:[]}}
 function load(){var b=blank(),o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   D=(o&&typeof o==='object')?o:b;for(var k in b)if(D[k]===undefined)D[k]=b[k];migrate()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('儲存失敗，請檢查儲存空間')}}
+function save(skipPrev){try{if(!skipPrev){var prev=JSON.parse(localStorage.getItem(KEY)||'null');if(prev&&prev.shop)D.shop=shMerge(D.shop,{o:D.shop.o,p:prev.shop.p,clr:prev.shop.clr});if(prev){var mw=wMergePages(D,prev,1);D.world=mw.world;D.wx=mw.wx}}localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('儲存失敗，請檢查儲存空間')}}
 
 /* ---------- 關卡 ---------- */
 var LV=[null,
@@ -459,13 +459,15 @@ function shTextures(){
   Object.keys(SPR).forEach(spr)}
 /* ---- ⭐ 星星小舖共用核心（三個 App 同一份）：D.stars 永遠是「總共拿過」的星星，買東西不會扣它；
    可用星星＝總共拿過－買過的東西加起來的價錢（k:1＝重設前就買好、已經付清的，不再算）。
-   合併匯入：買過的東西取聯集，可用星星重新算，不會因為匯入變多；擺設用本機的（本機沒擺才用匯入的） ---- */
+   合併匯入：買過的東西取聯集，可用星星重新算，不會因為匯入變多；擺設兩邊都留下非空的那份，空的不會蓋掉已擺好的（除非這台剛自己收光） ---- */
 var SHI={};SHOP.forEach(function(it){SHI[it.id]=it});
 function shPClean(p,o){var r={},used={};if(!p||typeof p!=='object')return r;
   Object.keys(p).forEach(function(k){var id=p[k];if(typeof id!=='string'||!o[id]||used[id]||!shSlotOk(k,id))return;used[id]=1;r[k]=id});return r}
 function shNorm(s){var r={o:{},p:{}};if(!s||typeof s!=='object')return r;var o=(s.o&&typeof s.o==='object')?s.o:{};
   Object.keys(o).forEach(function(id){if(!SHI.hasOwnProperty(id))return;var x=o[id]||{},t=Math.max(1,Math.floor(+x.t||0)||1);r.o[id]=x.k?{t:t,k:1}:{t:t}});
-  r.p=shPClean(s.p,r.o);return r}
+  r.p=shPClean(s.p,r.o);if(+s.clr&&!Object.keys(r.p).length)r.clr=Math.max(1,Math.floor(+s.clr));return r}
+function shPCount(p){return p&&typeof p==='object'?Object.keys(p).length:0}
+function shPickP(a,b){var na=shPCount(a.p),nb=shPCount(b.p);if(na)return a.p;if(nb&&!a.clr)return b.p;return a.p}
 function shSpent(s){s=s||D.shop;var n=0;for(var id in s.o)if(!s.o[id].k)n+=SHI[id].p;return n}
 function shBal(){return Math.max(0,(+D.stars||0)-shSpent())}
 function shOwn(id){return !!(D.shop&&D.shop.o[id])}
@@ -475,7 +477,7 @@ function shBuy(id){if(!shCan(id))return false;D.shop.o[id]={t:Date.now()};save()
 function shPaid(){for(var id in D.shop.o)D.shop.o[id].k=1}
 function shMerge(a,b){a=shNorm(a);b=shNorm(b);var o={},id;for(id in a.o)o[id]=a.o[id];
   for(id in b.o){var x=b.o[id],y=o[id];o[id]=!y?x:(x.k&&y.k?{t:Math.min(x.t,y.t),k:1}:{t:Math.min(x.t,y.t)})}
-  return {o:o,p:shPClean(Object.keys(a.p).length?a.p:b.p,o)}}
+  var r={o:o,p:shPClean(shPickP(a,b),o)};if(a.clr&&!shPCount(r.p))r.clr=a.clr;return r}
 /* ---- 星星小舖核心結束 ---- */
 
 var SHASK=null;
@@ -509,6 +511,12 @@ function wCount(){return 1+D.wx.length}
 function wGet(i){return i===0?D.world:D.wx[i-1]}
 function wSet(i,w){if(i===0)D.world=w;else D.wx[i-1]=w}
 function wTotal(d){d=d||D;var n=wPlaced(d.world);(d.wx||[]).forEach(function(w){n+=wPlaced(w)});return n}
+function wDelta(w){if(typeof w!=='string'||w.length!==BW*BH)return -1;var ini=wInit(),n=0,i;for(i=0;i<w.length;i++)if(w[i]!==ini[i])n++;return n}
+function wPick(a,b){var da=wDelta(a),db=wDelta(b);if(da<0)return db<0?wInit():b;if(db<0)return a;return da>=db?a:b}
+function wPages(d){return [d&&d.world].concat((d&&d.wx)||[]).filter(function(w){return typeof w==='string'&&w.length===BW*BH})}
+function wMergePages(a,b,keepLocal){var pa=wPages(a),pb=wPages(b),n=Math.max(pa.length,pb.length,1),out=[],i;
+  for(i=0;i<n&&out.length<W_MAXP;i++){if(keepLocal&&i<pa.length)out.push(pa[i]);else out.push(wPick(pa[i],pb[i]))}
+  return {world:out[0]||wInit(),wx:out.slice(1)}}
 function wInit(){var s='';for(var y=0;y<BH;y++)for(var x=0;x<BW;x++)s+=y===GROUND?'g':y>GROUND?'d':'.';return s}
 function invTotal(){var t=0;for(var k in D.inv)t+=D.inv[k]|0;return t}
 function isUnl(b){return !b.u||!!D.unl[b.u]}
@@ -1046,9 +1054,9 @@ function doImport(txt,mode,q){var o;try{o=JSON.parse(String(txt).trim())}catch(e
     all.sort(function(x,y){return x.t-y.t});D.hist=all.slice(-60);
     /* 方塊世界不能拼在一起：用賺到方塊比較多的那一邊（世界＋背包＋藍圖） */
     var ia=(+inc.blocks||0),ca=(+D.blocks||0);
-    var oldWx=D.wx||[];if(ia>ca||(ia===ca&&wTotal(inc)+invSum(inc.inv)>wTotal(D)+invSum(D.inv))){D.world=inc.world;D.inv=inc.inv;D.bp=inc.bp;D.wx=inc.wx||[]}
-    /* 多出來的世界頁不要不見：兩邊哪邊的頁面方塊比較多（一樣多就選頁數多的）就留哪邊 */
-    var wxN=function(a){var n=0;(a||[]).forEach(function(w){n+=wPlaced(w)});return n*10+(a||[]).length};if(wxN(oldWx)>wxN(D.wx))D.wx=oldWx;
+    var oldW={world:D.world,wx:D.wx||[]};
+    if(ia>ca||(ia===ca&&wTotal(inc)+invSum(inc.inv)>wTotal(D)+invSum(D.inv))){D.inv=inc.inv;D.bp=inc.bp}
+    var mw=wMergePages(oldW,inc);D.world=mw.world;D.wx=mw.wx;
     D.blocks=Math.max(ca,ia);D.xp=Math.max(+D.xp||0,+inc.xp||0);D.stars=Math.max(+D.stars||0,+inc.stars||0);D.stv=1;D.shop=shMerge(D.shop,inc.shop);
     Object.keys(inc.unl||{}).forEach(function(k){D.unl[k]=D.unl[k]?Math.min(D.unl[k],inc.unl[k]):inc.unl[k]});
     Object.keys(inc.bpDone||{}).forEach(function(k){D.bpDone[k]=D.bpDone[k]?Math.min(D.bpDone[k],inc.bpDone[k]):inc.bpDone[k]});
@@ -1056,7 +1064,7 @@ function doImport(txt,mode,q){var o;try{o=JSON.parse(String(txt).trim())}catch(e
     D.fx=fkMerge(D.fx,inc.fx);
     D.migNote=true;
   }
-  UNDO=[];SHASK=null;migrate();D.fx=fkClean(D.fx);cfL();save();if(q)return true;go('home');
+  UNDO=[];SHASK=null;migrate();D.fx=fkClean(D.fx);cfL();save(mode==='replace'?1:0);if(q)return true;go('home');
   overlay('impov','<div style="font-size:30px;color:#2d6a1f;margin-bottom:8px">✅ '+(mode==='replace'?'已取代成匯入的紀錄':'合併匯入完成')+'</div><div style="font-size:24px;line-height:1.6">Lv.'+xpLevel(D.xp).lv+'（經驗值 '+D.xp+'）<br>🎒 背包 '+invTotal()+' 塊、我的世界 '+wTotal()+' 塊<br>⭐ 總共拿過 '+(D.stars|0)+' 顆、星星小舖買了 '+shNOwn()+' 樣<br>練習紀錄 '+D.hist.length+' 輪'+(Object.keys(D.fx||{}).length?'<br>🧱 裂開的方塊 '+Object.keys(D.fx).length+' 塊':'')+'</div><button class="btn" style="margin-top:14px" data-a="ovclose" data-o="impov">👍 好</button>');
   toast('已匯入：經驗值 '+D.xp+'、背包 '+invTotal()+' 塊')}
 
@@ -1093,7 +1101,7 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-a]'
     case 'export':{var t=exportText(),ta=$('#code');ta.value=t;ta.focus();ta.select();try{ta.setSelectionRange(0,t.length)}catch(x){}var ok=false;try{ok=document.execCommand('copy')}catch(x){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('已複製')},function(){});toast(ok?'已複製！到另一台 iPad 貼上就可以匯入':'請長按文字全選後拷貝');break}
     case 'import':{var v=$('#code').value;if(!v.trim()){toast('請先把代碼貼到框框裡');break}doImport(v,el.dataset.m||'merge');break}
     case 'shop':case 'shbuy':case 'shgo':shAct(a,el);break;
-    case 'reset':if(confirm('確定清除所有紀錄、經驗值、背包、我的世界、⭐ 星星和星星小舖買的東西？')){var keep={sound:D.sound,voice:D.voice,guideAll:D.guideAll};D=blank();for(var k in keep)D[k]=keep[k];UNDO=[];migrate();save();BX.reset();stats()}break;
+    case 'reset':if(confirm('確定清除所有紀錄、經驗值、背包、我的世界、⭐ 星星和星星小舖買的東西？')){var keep={sound:D.sound,voice:D.voice,guideAll:D.guideAll};D=blank();for(var k in keep)D[k]=keep[k];UNDO=[];migrate();save(1);BX.reset();stats()}break;
   }});
 document.addEventListener('change',function(e){var id=e.target.id,v=e.target.checked;
   if(id==='s_sound'){D.sound=v;save();if(v)sndOk()}else if(id==='s_voice'){D.voice=v;save();if(v)say('ok2')}else if(id==='s_guide'){D.guideAll=v;save();toast(v?'每一關都會一步一步帶著做':'只有第 2、4、10 關會一步一步帶著做')}});
@@ -1187,6 +1195,7 @@ var BX=(function(){
         re=true}
       else if(cp&&!rp&&(!le||cp.e===le)){e=cp.e||le;m=Math.max(lm,+cp.m||0)}
       if(!e){e=eid()}
+      if(cp&&A.keep)try{A.keep(cp.x)}catch(ke){}
       var y=lsys(),na=sm(y.a,cs[a]),nl=sm(y.l,cs.lt,1);
       if(na&&JSON.stringify(na)!==JSON.stringify(y.a))s(A.sk,JSON.stringify(na));
       if(nl&&JSON.stringify(nl)!==JSON.stringify(y.l))s('sys.lt',JSON.stringify(nl));
@@ -1220,7 +1229,7 @@ var BX=(function(){
     setInterval(tick,5e3);setTimeout(function(){run()},1500)}
   return {init:init,run:run,reset:reset,ui:ui,link:link,_sm:sm}
 })();
-BX.init({a:'column',ex:exportText,im:function(t,m){doImport(t,m,1)},sk:SX_KEY,ck:SX_CFG,idle:function(){return ['home','menu','stats'].indexOf(view)>=0},re:function(){render()}});
+BX.init({a:'column',ex:exportText,im:function(t,m){doImport(t,m,1)},keep:function(x){var o=JSON.parse(x);if(o&&o.app==='column'&&o.data)o=o.data;if(!o)return;if(o.shop)D.shop=shMerge(D.shop,o.shop);var mw=wMergePages(D,o);D.world=mw.world;D.wx=mw.wx;save()},sk:SX_KEY,ck:SX_CFG,idle:function(){return ['home','menu','stats','shop','build'].indexOf(view)>=0},re:function(){render()}});
 })();
 </script>
 </body>
