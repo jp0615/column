@@ -399,7 +399,14 @@ var SHOP=[
  {id:'starl',c:'j',n:'星光燈',p:80,g:'b'},{id:'rglass',c:'n',n:'彩虹玻璃',p:120,g:'b',u:4},
  {id:'pot',c:'q',n:'小花盆',p:30,g:'d',sp:1},{id:'pflag',c:'t',n:'小旗子',p:40,g:'d',sp:1},{id:'lant',c:'u',n:'紅燈籠',p:60,g:'d',sp:1},
  {id:'chick',c:'v',n:'小雞',p:90,g:'a',sp:1},{id:'bunny',c:'x',n:'小兔子',p:150,g:'a',sp:1},{id:'kitty',c:'y',n:'小花貓',p:200,g:'a',sp:1},
- {id:'puppy',c:'z',n:'小狗狗',p:250,g:'a',sp:1,u:5},{id:'pony',c:'A',n:'獨角小馬',p:350,g:'a',sp:1,u:6}];
+ {id:'puppy',c:'z',n:'小狗狗',p:250,g:'a',sp:1,u:5},{id:'pony',c:'A',n:'獨角小馬',p:350,g:'a',sp:1,u:6},
+ {id:'mint',c:'B',n:'薄荷方塊',p:40,g:'b'},{id:'honey',c:'C',n:'蜂蜜方塊',p:60,g:'b'},{id:'sunset',c:'F',n:'夕陽彩磚',p:70,g:'b'},{id:'starry',c:'J',n:'星空方塊',p:90,g:'b'},
+ {id:'lava',c:'K',n:'熔岩燈',p:110,g:'b'},{id:'ice',c:'L',n:'冰晶方塊',p:120,g:'b'},{id:'neon',c:'M',n:'霓虹方塊',p:160,g:'b'},{id:'amethyst',c:'N',n:'紫水晶塊',p:220,g:'b'},
+ {id:'sunf',c:'O',n:'向日葵',p:40,g:'d',sp:1},{id:'sapl',c:'P',n:'小樹苗',p:40,g:'d',sp:1},{id:'mush',c:'Q',n:'紅蘑菇',p:50,g:'d',sp:1},{id:'pump',c:'S',n:'大南瓜',p:60,g:'d',sp:1},
+ {id:'fire',c:'T',n:'營火',p:70,g:'d',sp:1},{id:'slamp',c:'U',n:'小路燈',p:80,g:'d',sp:1},{id:'cake',c:'V',n:'生日蛋糕',p:100,g:'d',sp:1},{id:'chest',c:'W',n:'寶藏箱',p:110,g:'d',sp:1},
+ {id:'crown',c:'X',n:'金皇冠',p:240,g:'d',sp:1},{id:'duck',c:'Z',n:'小黃鴨',p:80,g:'a',sp:1},{id:'pig',c:'0',n:'粉紅小豬',p:110,g:'a',sp:1},{id:'parrot',c:'1',n:'紅鸚鵡',p:140,g:'a',sp:1},
+ {id:'peng',c:'2',n:'小企鵝',p:170,g:'a',sp:1},{id:'fox',c:'3',n:'小狐狸',p:200,g:'a',sp:1},{id:'panda',c:'4',n:'胖胖熊貓',p:260,g:'a',sp:1,u:9},{id:'dragon',c:'5',n:'綠小龍',p:400,g:'a',sp:1,u:11}];
+SHOP.sort(function(a,b){return a.p-b.p});
 SHOP.forEach(function(b){b.s=1;BTI[b.id]=b;CH2T[b.c]=b.id});
 var SH_GRP=[['b','🧱 特別方塊'],['d','🌷 小擺設'],['a','🐾 小動物']];
 function shUnl(it){return !it.u||!!D.unl[it.u]}
@@ -414,8 +421,24 @@ var SPR={
  bunny:['................','....WW....WW....','....WP....PW....','....WP....PW....','....WP....PW....','...WWWWWWWWWW...','...WWKWWWWKWW...','...WPWWPPWWPW...','....WWWWWWWW....','...WWWWWWWWWW...','..WWWWWWWWWWWW..','..WWWWWWWWWWWWW.','..WWWWWWWWWWWW..','...WWW....WWW...','...PPP....PPP...','................'],
  kitty:['................','................','...O.......O....','...OO.....OO....','...OOOOOOOOO....','...OKOOOOOKO....','...OOOPPPOOO....','...OOOOOOOOO....','....OOOOOOO.....','...OOoOOOoOOO...','...OOWWWWWOOO.O.','...OoWWWWWoOO.O.','...OOOOOOOOOOOO.','...OO.OO.OO.OO..','................','................'],
  puppy:['................','................','...BBBBBBBBB....','..bBBBBBBBBBb...','..bBKBBBBKBBb...','..bBBBBBBBBBb...','...BBBWWWBBB....','...BBBWKWBBB....','....BBWPWBB.....','...BBBBBBBBB..B.','..BBBBBBBBBBBB..','..BBWWBBBBBBBB..','..BBWWBBBBBBBB..','..BB..BB..BB....','..bb..bb..bb....','................'],
- pony:['..Y.............','..YY............','...YWWP.........','...WWWWPP.......','..WWKWWPPP......','..WWWWWWPP......','..PWWWWWWWP.....','...WWWWWWWWWWW..','....WWWWWWWWWWP.','....WWWWWWWWWWPP','....WWWWWWWWWW.P','....WW.WW..WW...','....WW.WW..WW...','....GG.GG..GG...','................','................']};
-var SPC={R:'#ff4f6d',r:'#c8314b',Y:'#ffd23f',G:'#3fae2a',B:'#b0703f',b:'#7a4a24',W:'#ffffff',P:'#ff9ac0',K:'#2b2b2b',O:'#ffa24a',o:'#d9772a'};
+ pony:['..Y.............','..YY............','...YWWP.........','...WWWWPP.......','..WWKWWPPP......','..WWWWWWPP......','..PWWWWWWWP.....','...WWWWWWWWWWW..','....WWWWWWWWWWP.','....WWWWWWWWWWPP','....WWWWWWWWWW.P','....WW.WW..WW...','....WW.WW..WW...','....GG.GG..GG...','................','................'],
+ sunf:["......Y..Y......","....YYYYYYYY....","...YYYBBBBYYY...","..YYYBBbbBBYYY..","..YYYBBbbBBYYY..","...YYYBBBBYYY...","....YYYYYYYY....","......Y..Y......",".......GG.......","....G..GG..G....","....GG.GG.GG....",".....GGGGGG.....",".......GG.......",".......GG.......",".......GG.......","......GGGG......"],
+ sapl:["................","................",".....gg..gg.....","....gGGggGGg....","...gGgGggGgGg...","...gGGggggGGg...","....gGGggGGg....",".....gGGGGg.....","......gGGg......",".......BB.......",".......BB.......",".......BB.......",".......BB.......","......BBBB......",".....bbbbbb.....","................"],
+ mush:["................","................",".....RRRRRR.....","...RRRWWRRRRR...","..RRWWWWRRWWRR..","..RRWWWWRRWWRR..",".RRRRWWRRRRRRRR.",".RRRRRRRRRWWRRR.",".RRRRRRRRRWWRRR.",".rrrrrrrrrrrrrr.","......TTTT......","......TWWT......","......TWWT......","......TWWT......",".....TTTTTT.....","................"],
+ pump:["................",".......G........","......GG........","......BB........","....OOOBBOOO....","..OOOOOoOOOOOO..",".OOOoOOoOOOoOOO.",".OOoOOOoOOOoOOO.","OOOoOOOoOOOOoOOO","OOOoOOOoOOOOoOOO","OOOoOOOoOOOoOOOO",".OOoOOOoOOOoOOO.",".OOOoOOoOOOoOO..","..OOOOoOOoOOOO..","....oooooooo....","................"],
+ fire:["................",".......F........","......FF........","......FQF.......",".....FFQQF......",".....FQYQFF.....","....FFQYYQF.....","....FQYYYQFF....","....FQYYYYQF....",".....FQYYQF.....","..bb..FFFF..bb..",".bBBb.bbbb.bBBb.","..bBBbBBBBbBBb..","...bBBBBBBBBb...","..bBBb....bBBb..","................"],
+ slamp:["................","......SSSS......",".....SYYYYS.....","....SYYLLYYS....","....SYLLLLYS....","....SYYLLYYS....",".....SYYYYS.....","......SSSS......",".......SS.......",".......SS.......",".......SS.......",".......SS.......",".......SS.......","......SSSS......",".....SSSSSS.....","................"],
+ cake:["................",".......F........",".......R........",".......W........","..PPPPPPPPPPPP..","..PWPWPWPWPWPW..","..WWWWWWWWWWWW..","..BBBBBBBBBBBB..","..BbBbBbBbBbBb..","..BBBBBBBBBBBB..","..PPPPPPPPPPPP..","..PWPWPWPWPWPW..","..WWWWWWWWWWWW..","..SSSSSSSSSSSS..","................","................"],
+ chest:["................","................","................","..BBBBBBBBBBBB..",".BbBBBBBBBBBBbB.",".BBBBBBBBBBBBBB.",".YYYYYYYYYYYYYY.",".BYBBBBYYBBBBYB.",".BYBBBBYKBBBBYB.",".BYBBBBYYBBBBYB.",".BYBBBBBBBBBBYB.",".BbBBBBBBBBBBbB.",".YBBBBBBBBBBBBY.",".bbbbbbbbbbbbbb.","................","................"],
+ crown:["................","................",".Y.....Y.....Y..",".YY...YYY...YY..",".YYY..YYY..YYY..",".YYYYYYYYYYYYY..",".YYYYYYYYYYYYY..",".YYRYYYUYYYRYY..",".YYYYYYYYYYYYY..",".oooooooooooooo.","................","................","................","................","................","................"],
+ duck:["................","................",".....YYYY.......","....YYYYYY......","....YKYYYYOO....","....YYYYYOOOO...",".....YYYYOO.....","......YYY.......","..YY..YYYY......",".YYYYYYYYYYY....",".YYYYYYYYYYYY...","..YYYWWYYYYYY...","...YYWWWYYYY....","....YYYYYYY.....","......O..O......",".....OO.OO......"],
+ pig:["................","................","...pp......pp...","..pPPp....pPPp..","..pPPPPPPPPPPp..",".pPPPPPPPPPPPPp.",".PPPKPPPPPPKPPP.",".PPPPPPPPPPPPPP.",".PPPPPpppppPPPP.",".PPPPPpKppKpPPP.",".PPPPPpppppPPPP.","..PPPPPPPPPPPP..","...PPPPPPPPPP...","...pp......pp...","................","................"],
+ parrot:["................","......RRRR......",".....RRRRRR.....",".....RWKRRRR....",".....RWWRRYY....",".....RRRRYYY....","......RRRYY.....",".....RRRRR......","....RRRUUUR.....","....RRUUUUR.....","....RRUUUUUR....","....RRUUUUUR....",".....RRYUUR.....","......R.YY......",".....bbbbbbbb...","................"],
+ peng:["................",".....KKKKKK.....","....KKKKKKKK....","....KWWKKWWK....","....KWKKKKWK....","....KKKOOKKK....",".....KKOOKK.....","....KKWWWWKK....","...KKWWWWWWKK...","...KKWWWWWWKK...","...KKWWWWWWKK...","...KKKWWWWKKK...","....KKWWWWKK....",".....KKKKKK.....","....OOO..OOO....","................"],
+ fox:["................","..O..........O..","..OO........OO..","..OOO......OOO..","..OOOOOOOOOOOO..","..OOOOOOOOOOOO..","..OKOOOOOOOKOO..","..WOOOOOOOOOOW..","..WWOOOKKOOOWW..","...WWWOKKOWWW...","....WWWWWWWW....",".....OOWWOOO....","....OOOOOOOOOO..","....OO.OO..OOOW.","................","................"],
+ panda:["................",".KKK........KKK.","KKKKK......KKKKK","KKKKWWWWWWWWKKKK",".KKWWWWWWWWWWKK.","..WWKKKWWKKKWW..","..WWKWKWWKWKWW..","..WWKKKWWKKKWW..","..WWWWWKKWWWWW..","..WWWWWWWWWWWW..","...WWWWWWWWWW...","..KKWWWWWWWWKK..",".KKKWWWWWWWWKKK.",".KKK..WWWW..KKK.",".KK...KKKK...KK.","................"],
+ dragon:["................","..R..........R..","..YY........YY..","...GGGGGGGGGG...","..GGWKGGGGKWGG..","..GGGGGGGGGGGG..","..GGGGooooGGGG..","...GGGGGGGGGG...","..UU.GGGGGG.UU..",".UUUUGLLLLGUUUU.",".UUUUGLLLLGUUUU.","..UU.GLLLLG.UU..",".....GGGGGG.G...",".....GG..GG.GG..",".....GG..GG..G..","................"]};
+var SPC={R:'#ff4f6d',r:'#c8314b',Y:'#ffd23f',G:'#3fae2a',B:'#b0703f',b:'#7a4a24',W:'#ffffff',P:'#ff9ac0',K:'#2b2b2b',O:'#ffa24a',o:'#d9772a',g:'#7ed957',F:'#ff9a2e',Q:'#ff5a1f',S:'#6d6d7a',L:'#fff3b0',T:'#ffe9c7',U:'#4f7dff',p:'#e8628f'};
 function spr(name){var m=SPR[name];mk(name,1,function(p){for(var y=0;y<16;y++)for(var X=0;X<16;X++){var ch=m[y][X];if(ch&&ch!=='.'){p(X,y,SPC[ch]);continue}
   var n=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var r=m[y+d[1]],c=r&&r[X+d[0]];if(c&&c!=='.')n=1});if(n)p(X,y,'rgba(40,30,40,.85)')}})}
 function shTextures(){
@@ -424,6 +447,14 @@ function shTextures(){
   mk('cloud',85,function(p,pick){for(var y=0;y<16;y++)for(var X=0;X<16;X++){var dx=(X%8)-3.5,dy=(y%8)-3.5;p(X,y,dx*dx+dy*dy<9?pick(['#ffffff','#fbfdff']):pick(['#e6f2ff','#dcecff']))}});
   mk('starl',87,function(p){for(var y=0;y<16;y++)for(var X=0;X<16;X++){var e=X===0||y===0||X===15||y===15,cx=Math.abs(X-7.5),cy=Math.abs(y-7.5),st=(cx<1.2&&cy<6)||(cy<1.2&&cx<6)||(cx<2.6&&cy<2.6);p(X,y,e?'#b88a00':st?'#ffffff':(cx+cy<6?'#fff1a0':'#ffd83d'))}});
   mk('rglass',89,function(p){var C=['#ff8aa0','#ffc86b','#fff08a','#8ef0b0','#8ec8ff','#c8a6ff'];for(var y=0;y<16;y++)for(var X=0;X<16;X++){var e=X===0||y===0||X===15||y===15;p(X,y,e?'#ffffff':((X+y===10||X+y===11)?'#ffffff':C[Math.floor((y-1)/2.4)%6]))}});
+  mk('mint',111,function(p,pick){for(var y=0;y<16;y++)for(var X=0;X<16;X++){var e=X===0||y===0||X===15||y===15;p(X,y,e?'#4fbf98':((Math.floor(X/4)+Math.floor(y/4))%2?'#aef0d4':pick(['#8fe6c2','#96e9c7'])))}});
+  mk('honey',113,function(p,pick){for(var y=0;y<16;y++)for(var X=0;X<16;X++){var off=Math.floor(y/5)%2?2:0;p(X,y,(y%5===4||(X+off)%5===4)?'#c98a00':pick(['#ffcf3a','#ffc21f','#ffd95a']))}});
+  mk('sunset',117,function(p,pick){var C=['#ffd36b','#ffb36b','#ff8f7a','#e8709a','#b565c4'];for(var y=0;y<16;y++)for(var X=0;X<16;X++){var e=X===0||X===15;p(X,y,e?'#8a4a9a':C[Math.min(4,Math.floor(y/3.2))])}for(var i=0;i<10;i++){var a=pick([1,3,5,7,9,11,13]),b=pick([2,5,8,11,14]);p(a,b,'rgba(255,255,255,.55)')}});
+  mk('starry',119,function(p,pick,r){noise(p,pick,['#1b2559','#202d6b','#182052']);for(var i=0;i<7;i++){var X=1+Math.floor(r()*13),Y=1+Math.floor(r()*13);p(X,Y,'#ffffff');if(i%2){p(X+1,Y,'#ffe98a');p(X,Y+1,'#ffe98a')}}});
+  mk('lava',121,function(p,pick){for(var y=0;y<16;y++)for(var X=0;X<16;X++)p(X,y,((X*3+y*5)%11===0||(X*5+y*3)%13===0)?'#6a1f08':pick(['#ff7a1a','#ff9d2e','#ffc23a','#e85d0c']))});
+  mk('ice',123,function(p,pick){for(var y=0;y<16;y++)for(var X=0;X<16;X++){var e=X===0||y===0||X===15||y===15;p(X,y,e?'#7fc4e8':((X+y===9||X+y===10||X+y===19)?'#ffffff':pick(['#bfe9ff','#d4f1ff','#a9dcf7'])))}});
+  mk('neon',127,function(p){for(var y=0;y<16;y++)for(var X=0;X<16;X++){var e=X===0||y===0||X===15||y===15,m=(X===4||X===11)&&y>=4&&y<=11||(y===4||y===11)&&X>=4&&X<=11,c=X>=7&&X<=8&&y>=7&&y<=8;p(X,y,e?'#ff3fa4':c?'#ffe14d':m?'#3fe0ff':'#14142a')}});
+  mk('amethyst',131,function(p,pick){for(var y=0;y<16;y++)for(var X=0;X<16;X++){var e=X===0||y===0||X===15||y===15,d=Math.abs(X-7.5)+Math.abs(y-7.5);p(X,y,e?'#5a2a99':(d<3?'#f1e3ff':(Math.floor(d)%3===0?'#cfa8ff':((X<8)===(y<8)?'#a46bff':'#8a4fe0'))))}});
   Object.keys(SPR).forEach(spr)}
 /* ---- ⭐ 星星小舖共用核心（三個 App 同一份）：D.stars 永遠是「總共拿過」的星星，買東西不會扣它；
    可用星星＝總共拿過－買過的東西加起來的價錢（k:1＝重設前就買好、已經付清的，不再算）。
@@ -453,7 +484,7 @@ function shopView(){var bal=shBal();
   var h=topbar(true)+'<h2>🛍️ 星星小舖</h2><div class="shbal">可以用 ⭐ <b>'+bal+'</b> 顆<small>總共拿過 ⭐ '+(D.stars|0)+' 顆</small></div>'+
   '<div class="mid" style="font-size:18px;margin:8px 0;color:#2c4a1e">每一題「一次就算對」拿 ⭐ 1 顆，一輪全對再多 ⭐ 3 顆。<br>買到的東西會出現在 🎒 背包最後面，買一次就可以一直放，不會用完！</div>';
   SH_GRP.forEach(function(g){h+='<div class="panel"><b style="font-size:24px">'+g[1]+'</b><div class="shgrid">';
-    SHOP.forEach(function(it){if(it.g!==g[0])return;var own=shOwn(it.id),unl=shUnl(it),b;
+    SHOP.filter(function(it){return it.g===g[0]}).sort(function(a,b){return shOwn(a.id)-shOwn(b.id)}).forEach(function(it){var own=shOwn(it.id),unl=shUnl(it),b;
       if(own)b='<button class="btn small wood" data-a="shgo" data-id="'+it.id+'">✔ 去放</button>';
       else if(!unl)b='<div class="shlock">'+shLockTxt(it)+'</div>';
       else if(bal<it.p)b='<div class="shneed">還差 ⭐ '+(it.p-bal)+' 顆</div>';
