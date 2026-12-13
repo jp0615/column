@@ -294,7 +294,7 @@ var D;
 function blank(){return {v:2,xp:0,blocks:0,lv:{},sk:{},hist:[],nudge:null,sound:true,voice:true,guideAll:false,inv:{},world:'',unl:{},bp:0,bpDone:{},migNote:true,fx:{},stars:0,stv:0,shop:{o:{},p:{}},wx:[]}}
 function load(){var b=blank(),o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   D=(o&&typeof o==='object')?o:b;for(var k in b)if(D[k]===undefined)D[k]=b[k];migrate()}
-function save(skipPrev){try{if(!skipPrev){var prev=JSON.parse(localStorage.getItem(KEY)||'null');if(prev&&prev.shop)D.shop=shMerge(D.shop,{o:D.shop.o,p:prev.shop.p,clr:prev.shop.clr});if(prev){var mw=wMergePages(D,prev,1);D.world=mw.world;D.wx=mw.wx}}localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('儲存失敗，請檢查儲存空間')}}
+function save(skipPrev){try{if(!skipPrev){var prev=JSON.parse(localStorage.getItem(KEY)||'null');if(prev&&prev.shop)D.shop=shMerge(D.shop,{o:D.shop.o,p:prev.shop.p,clr:prev.shop.clr});if(prev){var mw=wMergePages(D,prev,1),was={inv:D.inv,world:D.world,wx:D.wx};D.world=mw.world;D.wx=mw.wx;invKeepOwned(was,prev)}}localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('儲存失敗，請檢查儲存空間')}}
 
 /* ---------- 關卡 ---------- */
 var LV=[null,
@@ -532,6 +532,12 @@ function wPages(d){return [d&&d.world].concat((d&&d.wx)||[]).filter(function(w){
 function wMergePages(a,b,keepLocal){var pa=wPages(a),pb=wPages(b),n=Math.max(pa.length,pb.length,1),out=[],i;
   for(i=0;i<n&&out.length<W_MAXP;i++){if(keepLocal&&i<pa.length)out.push(pa[i]);else out.push(wPick(pa[i],pb[i]))}
   return {world:out[0]||wInit(),wx:out.slice(1)}}
+/* 合併時背包取一邊、每一頁世界各自取一邊，可能兜不起來：放上去的方塊那一頁被另一邊蓋掉、背包卻是已經扣掉的那一邊 → 方塊憑空消失。
+   方塊只會在背包和世界之間搬動（或答題、挖地形時增加），不會消失；所以合併後每一種方塊「背包＋所有頁」至少要有合併前兩邊較多的那個數量，少的補回背包 */
+function wOwned(d){var t={},k,inv=(d&&d.inv)||{};for(k in inv)if(!isSh(k))t[k]=Math.max(0,inv[k]|0);
+  wPages(d).forEach(function(w){for(var i=0;i<w.length;i++){var id=CH2T[w[i]];if(id&&!isSh(id))t[id]=(t[id]|0)+1}});return t}
+function invKeepOwned(a,b){var oa=wOwned(a),ob=wOwned(b),oc=wOwned(D),k;if(!D.inv||typeof D.inv!=='object')D.inv={};
+  for(k in BTI){if(isSh(k))continue;var want=Math.max(oa[k]|0,ob[k]|0),have=oc[k]|0;if(want>have)D.inv[k]=(D.inv[k]|0)+(want-have)}}
 function wInit(){var s='';for(var y=0;y<BH;y++)for(var x=0;x<BW;x++)s+=y===GROUND?'g':y>GROUND?'d':'.';return s}
 function invTotal(){var t=0;for(var k in D.inv)t+=D.inv[k]|0;return t}
 function isUnl(b){return !b.u||!!D.unl[b.u]}
@@ -1069,9 +1075,9 @@ function doImport(txt,mode,q){var o;try{o=JSON.parse(String(txt).trim())}catch(e
     all.sort(function(x,y){return x.t-y.t});D.hist=all.slice(-60);
     /* 方塊世界不能拼在一起：用賺到方塊比較多的那一邊（世界＋背包＋藍圖） */
     var ia=(+inc.blocks||0),ca=(+D.blocks||0);
-    var oldW={world:D.world,wx:D.wx||[]};
+    var oldW={world:D.world,wx:D.wx||[],inv:D.inv};
     if(ia>ca||(ia===ca&&wTotal(inc)+invSum(inc.inv)>wTotal(D)+invSum(D.inv))){D.inv=inc.inv;D.bp=inc.bp}
-    var mw=wMergePages(oldW,inc);D.world=mw.world;D.wx=mw.wx;
+    var mw=wMergePages(oldW,inc);D.world=mw.world;D.wx=mw.wx;invKeepOwned(oldW,inc);
     D.blocks=Math.max(ca,ia);D.xp=Math.max(+D.xp||0,+inc.xp||0);D.stars=Math.max(+D.stars||0,+inc.stars||0);D.stv=1;D.shop=shMerge(D.shop,inc.shop);
     Object.keys(inc.unl||{}).forEach(function(k){D.unl[k]=D.unl[k]?Math.min(D.unl[k],inc.unl[k]):inc.unl[k]});
     Object.keys(inc.bpDone||{}).forEach(function(k){D.bpDone[k]=D.bpDone[k]?Math.min(D.bpDone[k],inc.bpDone[k]):inc.bpDone[k]});
@@ -1244,7 +1250,7 @@ var BX=(function(){
     setInterval(tick,5e3);setTimeout(function(){run()},1500)}
   return {init:init,run:run,reset:reset,ui:ui,link:link,_sm:sm}
 })();
-BX.init({a:'column',ex:exportText,im:function(t,m){doImport(t,m,1)},keep:function(x){var o=JSON.parse(x);if(o&&o.app==='column'&&o.data)o=o.data;if(!o)return;if(o.shop)D.shop=shMerge(D.shop,o.shop);var mw=wMergePages(D,o);D.world=mw.world;D.wx=mw.wx;save()},sk:SX_KEY,ck:SX_CFG,idle:function(){return ['home','menu','stats','shop','build'].indexOf(view)>=0},re:function(){render()}});
+BX.init({a:'column',ex:exportText,im:function(t,m){doImport(t,m,1)},keep:function(x){var o=JSON.parse(x);if(o&&o.app==='column'&&o.data)o=o.data;if(!o)return;if(o.shop)D.shop=shMerge(D.shop,o.shop);var mw=wMergePages(D,o),was={inv:D.inv,world:D.world,wx:D.wx};D.world=mw.world;D.wx=mw.wx;invKeepOwned(was,o);save()},sk:SX_KEY,ck:SX_CFG,idle:function(){return ['home','menu','stats','shop','build'].indexOf(view)>=0},re:function(){render()}});
 })();
 </script>
 </body>
