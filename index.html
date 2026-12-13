@@ -16,10 +16,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 textarea{-webkit-user-select:text;user-select:text}
 html,body{margin:0;min-height:100%;font-family:'PixelTC',-apple-system,"PingFang TC","Heiti TC",sans-serif;color:#1e1e1e}
-body{background:linear-gradient(180deg,#6fbaff 0%,#a9dcff 55%,#d7f0ff 100%) fixed;-webkit-font-smoothing:none}
+body{background:radial-gradient(900px 480px at 50% -6%,rgba(255,255,255,.45),rgba(255,255,255,0) 65%) fixed,linear-gradient(180deg,#6fbaff 0%,#a9dcff 55%,#d7f0ff 100%) fixed;-webkit-font-smoothing:none}
 button{touch-action:manipulation;font-family:inherit}
 #sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-#sky i{position:absolute;background:#fff;opacity:.85;height:24px}
+#sky i{position:absolute;background:#fff;opacity:.42;height:24px}
 #sky i:before,#sky i:after{content:'';position:absolute;background:#fff;height:24px}
 #sky i:before{left:24px;top:-24px;width:48px}#sky i:after{left:72px;top:-12px;width:24px;height:36px}
 #app:has(.bwrap){max-width:1200px}
@@ -207,6 +207,21 @@ textarea{width:100%;font-size:16px;padding:10px;border:3px solid #1e1e1e;min-hei
 .lvsep small{font-size:17px;display:block;color:#ffe58a;text-shadow:1px 1px 0 #000}
 .board .c.hl{background-color:rgba(255,224,102,.55);outline:3px dashed #e0a800;outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.cfa,.cfa *,.cfb:after,.cfri{animation:none!important}}
+
+/* ===== 質感統一（像素風版本）：上方亮條、下方像素陰影、按下去有手感 ===== */
+.btn{transition:transform .08s steps(2)}
+.btn::before{content:"";position:absolute;left:6px;right:6px;top:6px;height:6px;background:rgba(255,255,255,.28);pointer-events:none}
+.btn:not(.small){filter:drop-shadow(0 6px 0 rgba(20,40,60,.28))}
+.btn:not(.small):active{filter:none;transform:translate(2px,5px)}
+.panel{filter:drop-shadow(0 6px 0 rgba(20,40,60,.18))}
+@media (orientation:landscape) and (min-width:1000px){
+ #app:has(.chome){max-width:1120px}
+ .chome{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+ .chome h1{font-size:38px}.chome .sub{margin:2px 0 6px;font-size:20px}
+ .chome .buddy{margin:0 0 6px}
+ .chome .cbtns{margin-top:6px!important;align-content:start}
+}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -649,13 +664,13 @@ function topbar(back){return '<div class="top">'+(back?'<button class="btn small
 function go(v){view=v;render()}
 function render(){if(view==='home')home();else if(view==='menu')menu();else if(view==='quiz')drawQ();else if(view==='result')result();else if(view==='house'||view==='build')buildView();else if(view==='stats')stats();else if(view==='shop')shopView();window.scrollTo(0,0)}
 function greet(){var h=new Date().getHours(),acc=D.hist.length;return acc?['今天也來挖幾題直式吧！','從個位開始，一格一格算，就不會錯喔！','答對就有方塊放進背包，你自己來蓋房子！','進位、退位，我們一起搞定！'][rnd(4)]:'嗨！我是阿方！答對直式賺方塊，蓋出你自己的世界！'}
-function home(){var W=Math.min(app.clientWidth-28,560);
-  app.innerHTML=topbar(false)+'<h1>直式計算小達人</h1><div class="sub">⛏️ 方塊世界篇 ⛏️</div>'+
+function home(){var LS=innerWidth>=1000&&innerWidth>innerHeight,W=LS?Math.max(380,Math.min(500,Math.floor((app.clientWidth-28)*.46),Math.floor((innerHeight-310)*1.45))):Math.min(app.clientWidth-28,560);
+  app.innerHTML=topbar(false)+'<div class="chome"><div class="ccol1"><h1>直式計算小達人</h1><div class="sub">⛏️ 方塊世界篇 ⛏️</div>'+
   '<div class="buddy">'+buddy(96)+'<div class="bubble">'+greet()+'</div></div>'+
   miniWorld(W)+'<div class="mid" style="font-size:20px;margin-top:6px;color:#2c4a1e">🎒 背包裡有 '+invTotal()+' 塊方塊・⭐ 總共拿過 '+(D.stars|0)+' 顆</div>'+
-  '<div class="grid g2" style="margin-top:20px"><button class="btn" style="grid-column:1/-1;font-size:36px;padding:26px" data-a="menu">⛏️ 開始挑戰</button>'+
+  '</div><div class="grid g2 cbtns" style="margin-top:20px"><button class="btn" style="grid-column:1/-1;font-size:36px;padding:26px" data-a="menu">⛏️ 開始挑戰</button>'+
   cfEntry()+'<button class="btn wood" data-a="build">🏠 我的世界</button><button class="btn blue" data-a="stats">📊 練習紀錄</button>'+shBtn('grid-column:1/-1')+
-  '<button class="btn stone" style="grid-column:1/-1;font-size:22px" data-a="stats" data-s="1">⚙️ 家長設定</button></div>';drawMini(W);migNote()}
+  '<button class="btn stone" style="grid-column:1/-1;font-size:22px" data-a="stats" data-s="1">⚙️ 家長設定</button></div></div>';drawMini(W);migNote()}
 function migNote(){if(typeof D.migNote!=='number'||$('#migov'))return;var n=D.migNote;D.migNote=true;save();
   overlay('migov','<div style="display:flex;justify-content:center">'+buddy(90)+'</div><div style="font-size:30px;color:#c2410c;margin:8px 0">⛏️ 阿方有話要說！</div><div style="font-size:24px;line-height:1.5">以後房子要<b>你自己蓋</b>囉！<br>你之前挖到的 <b>'+n+'</b> 塊方塊，<br>我都放進你的背包了 🎒</div>'+
   '<div class="grid" style="gap:12px;margin-top:16px"><button class="btn gold" style="font-size:32px" data-a="build">🏠 去蓋房子！</button><button class="btn small stone" style="justify-self:center" data-a="ovclose" data-o="migov">等一下</button></div>')}
@@ -1106,7 +1121,7 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-a]'
 document.addEventListener('change',function(e){var id=e.target.id,v=e.target.checked;
   if(id==='s_sound'){D.sound=v;save();if(v)sndOk()}else if(id==='s_voice'){D.voice=v;save();if(v)say('ok2')}else if(id==='s_guide'){D.guideAll=v;save();toast(v?'每一關都會一步一步帶著做':'只有第 2、4、10 關會一步一步帶著做')}});
 document.addEventListener('keydown',function(e){if(view!=='quiz')return;if(/^[0-9]$/.test(e.key))onKey(e.key);else if(e.key==='Backspace')onKey('del')});
-var rzT;window.addEventListener('resize',function(){var c=$('#fx');c.width=innerWidth;c.height=innerHeight;clearTimeout(rzT);rzT=setTimeout(function(){if(view==='build'&&!stroke)buildView()},150)});
+var rzT;window.addEventListener('resize',function(){var c=$('#fx');c.width=innerWidth;c.height=innerHeight;clearTimeout(rzT);rzT=setTimeout(function(){if(view==='build'&&!stroke)buildView();else if(view==='home'&&!document.querySelector('.ov'))home()},150)});
 
 window.__col={fix:{info:cfInfo,plan:cfPlan,day:fkDay,start:startFix,L:cfL,exp:exportText,imp:doImport},x:{ev:sxEval,ck:sxCheck,take:sxTake,sync:sxSync,dec:sxDecode},build:build,genTag:genTag,genLevel:genLevel,colHint:colHint,nudgeInfo:nudgeInfo,nudgeCheck:nudgeCheck,D:function(){return D},G:function(){return G},startLevel:startLevel,newQ:newQ,onKey:onKey,tapTop:tapTop,placeCarry:placeCarry,bpAt:bpAt,BP:BP,LV:LV,go:go,setD:function(x){D=x;save()},BT:BT,WA:function(){return WA},earn:earn,migrate:migrate,invTotal:invTotal,bpCells:bpCells,bpProg:bpProg,undo:function(){return UNDO.length},load:load};
 buildTextures();load();sxSync();
